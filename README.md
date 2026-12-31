@@ -299,3 +299,25 @@ Surendra Babu Akula
 B.Tech Information Technology
 
 GitHub: [surendra2924](https://github.com/surendra2924)
+
+## Application Screenshots
+
+### 1. Administrator Dashboard
+
+![Administrator Dashboard](screenshots/admin-dashboard.png)
+
+### 2. Employee Dashboard
+
+![Employee Dashboard](screenshots/employee-dashboard.png)
+
+### 3. Ticket Details and SLA Tracking
+
+![Ticket Details](screenshots/ticket-details.png)
+
+### 4. Knowledge Base
+
+![Knowledge Base](screenshots/knowledge-base.png)
+
+### 5. Login Page
+
+![Login Page](screenshots/login.png)
