@@ -1,0 +1,481 @@
+{% extends "base.html" %}
+
+{% block title %}
+
+    Dashboard | IT Helpdesk
+
+{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+
+    <h1>
+
+        {% if is_admin %}
+
+            Administrator Dashboard
+
+        {% else %}
+
+            Employee Dashboard
+
+        {% endif %}
+
+    </h1>
+
+    <p>
+        Welcome, {{ g.user.username }}.
+    </p>
+
+</div>
+
+
+<section class="stats-grid"
+         aria-label="Ticket statistics">
+
+    <div class="stat-card">
+
+        <span>Total Tickets</span>
+
+        <strong>{{ total }}</strong>
+
+    </div>
+
+    <div class="stat-card open">
+
+        <span>Open</span>
+
+        <strong>{{ stats["Open"] }}</strong>
+
+    </div>
+
+    <div class="stat-card progress">
+
+        <span>In Progress</span>
+
+        <strong>{{ stats["In Progress"] }}</strong>
+
+    </div>
+
+    <div class="stat-card resolved">
+
+        <span>Resolved</span>
+
+        <strong>{{ stats["Resolved"] }}</strong>
+
+    </div>
+
+    <div class="stat-card overdue">
+
+        <span>Overdue Tickets</span>
+
+        <strong>{{ overdue_count }}</strong>
+
+    </div>
+
+</section>
+
+
+<details class="panel create-panel"
+         id="create-ticket"
+         {% if error %}open{% endif %}>
+
+    <summary>
+
+        <span>Create Support Ticket</span>
+
+        <span class="summary-indicator"
+              aria-hidden="true"></span>
+
+    </summary>
+
+    <div class="panel-body">
+
+        {% if error %}
+
+            <p class="error-message" role="alert">
+
+                {{ error }}
+
+            </p>
+
+        {% endif %}
+
+        <form method="POST"
+              action="{{ url_for('home') }}"
+              class="ticket-form">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ session['csrf_token'] }}">
+
+            <div class="field field-full">
+
+                <label for="title">
+
+                    Issue Title
+
+                </label>
+
+                <input id="title"
+                       name="title"
+                       type="text"
+                       maxlength="100"
+                       placeholder="Enter issue title"
+                       required>
+
+            </div>
+
+            <div class="field field-full">
+
+                <label for="description">
+
+                    Description
+
+                </label>
+
+                <textarea id="description"
+                          name="description"
+                          placeholder="Describe the IT issue"
+                          maxlength="1000"
+                          rows="4"
+                          required></textarea>
+
+            </div>
+
+            <div class="field">
+
+                <label for="category">
+
+                    Category
+
+                </label>
+
+                <select id="category"
+                        name="category"
+                        required>
+
+                    {% for category in ["Network", "Hardware", "Software", "Account"] %}
+
+                        <option value="{{ category }}">
+
+                            {{ category }}
+
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="field">
+
+                <label for="priority">
+
+                    Priority
+
+                </label>
+
+                <select id="priority"
+                        name="priority"
+                        required>
+
+                    {% for priority in ["Low", "Medium", "High"] %}
+
+                        <option value="{{ priority }}">
+
+                            {{ priority }}
+
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="field-full form-actions">
+
+                <button type="submit">
+
+                    Submit Ticket
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</details>
+
+
+<section class="panel tickets-panel">
+
+    <div class="panel-heading">
+
+        <h2>Support Tickets</h2>
+
+        <span class="ticket-count">
+
+            {{ tickets|length }} shown
+
+        </span>
+
+    </div>
+
+    <div class="panel-body">
+
+        <form method="GET"
+              action="{{ url_for('home') }}"
+              class="filter-form">
+
+            <div class="field">
+
+                <label for="search">Search</label>
+
+                <input id="search"
+                       name="search"
+                       type="text"
+                       value="{{ search }}"
+                       placeholder="Search tickets...">
+
+            </div>
+
+            <div class="field">
+
+                <label for="filter-status">
+
+                    Status
+
+                </label>
+
+                <select id="filter-status"
+                        name="status">
+
+                    <option value="">
+
+                        All Statuses
+
+                    </option>
+
+                    {% for item in ["Open", "In Progress", "Resolved"] %}
+
+                        <option value="{{ item }}"
+                            {% if status_filter == item %}
+                                selected
+                            {% endif %}>
+
+                            {{ item }}
+
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="field">
+
+                <label for="filter-priority">
+
+                    Priority
+
+                </label>
+
+                <select id="filter-priority"
+                        name="priority">
+
+                    <option value="">
+
+                        All Priorities
+
+                    </option>
+
+                    {% for item in ["Low", "Medium", "High"] %}
+
+                        <option value="{{ item }}"
+                            {% if priority_filter == item %}
+                                selected
+                            {% endif %}>
+
+                            {{ item }}
+
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <button type="submit">
+
+                Apply Filters
+
+            </button>
+
+            <a href="{{ url_for('home') }}"
+               class="reset-btn">
+
+                Reset
+
+            </a>
+
+        </form>
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>Ticket ID</th>
+
+                        <th>Issue</th>
+
+                        {% if is_admin %}
+
+                            <th>Requester</th>
+
+                        {% endif %}
+
+                        <th>Category</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>SLA</th>
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for ticket in tickets %}
+
+                        <tr>
+
+                            <td class="ticket-id">
+
+                                #{{ ticket.id }}
+
+                            </td>
+
+                            <td>
+
+                                <strong class="ticket-title">
+
+                                    {{ ticket.title }}
+
+                                </strong>
+
+                                <p class="ticket-preview">
+
+                                    {{ ticket.description }}
+
+                                </p>
+
+                            </td>
+
+                            {% if is_admin %}
+
+                                <td>
+
+                                    {{ ticket.requester or "Previous ticket" }}
+
+                                </td>
+
+                            {% endif %}
+
+                            <td>
+
+                                {{ ticket.category }}
+
+                            </td>
+
+                            <td>
+
+                                <span class="priority-tag priority-{{ ticket.priority|lower }}">
+
+                                    {{ ticket.priority }}
+
+                                </span>
+
+                            </td>
+
+                            <td>
+
+                                <span class="status-tag status-{{ ticket.status|lower|replace(' ', '-') }}">
+
+                                    {{ ticket.status }}
+
+                                </span>
+
+                            </td>
+
+                            <td>
+
+                                {% set info = sla_by_ticket.get(ticket.id) %}
+
+                                {% if info %}
+
+                                    <span class="sla-label sla-{{ info.color }}">
+
+                                        {{ info.label }}
+
+                                    </span>
+
+                                {% else %}
+
+                                    Not Tracked
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                <a class="view-link"
+                                   href="{{ url_for('history.ticket_details', ticket_id=ticket.id) }}">
+
+                                    View Ticket
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                    {% else %}
+
+                        <tr>
+
+                            <td colspan="{{ 8 if is_admin else 7 }}"
+                                class="empty-state">
+
+                                No matching tickets found.
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

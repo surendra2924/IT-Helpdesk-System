@@ -1,0 +1,397 @@
+{% extends "base.html" %}
+
+
+{% block title %}
+
+    Ticket #{{ ticket.id }} | IT Helpdesk
+
+{% endblock %}
+
+
+{% block content %}
+
+<div class="page-heading">
+
+    <a href="{{ url_for('home') }}"
+       class="back-link">
+
+        ← Back to Dashboard
+
+    </a>
+
+    <h1>
+
+        Ticket #{{ ticket.id }}: {{ ticket.title }}
+
+    </h1>
+
+    <p>
+
+        <span class="status-tag status-{{ ticket.status|lower|replace(' ', '-') }}">
+
+            {{ ticket.status }}
+
+        </span>
+
+        <span class="priority-tag priority-{{ ticket.priority|lower }}">
+
+            {{ ticket.priority }} Priority
+
+        </span>
+
+    </p>
+
+</div>
+
+
+{% for message in get_flashed_messages() %}
+
+    <p class="feedback-message" role="status">
+
+        {{ message }}
+
+    </p>
+
+{% endfor %}
+
+
+<div class="detail-grid">
+
+    <div>
+
+        <section class="panel">
+
+            <div class="panel-heading">
+
+                <h2>Ticket Information</h2>
+
+            </div>
+
+            <div class="panel-body">
+
+                <dl class="detail-list">
+
+                    <div>
+
+                        <dt>Ticket ID</dt>
+
+                        <dd>#{{ ticket.id }}</dd>
+
+                    </div>
+
+                    <div>
+
+                        <dt>Requester</dt>
+
+                        <dd>
+
+                            {{ ticket.requester or "Previous ticket" }}
+
+                        </dd>
+
+                    </div>
+
+                    <div>
+
+                        <dt>Category</dt>
+
+                        <dd>{{ ticket.category }}</dd>
+
+                    </div>
+
+                    <div>
+
+                        <dt>Priority</dt>
+
+                        <dd>
+
+                            <span class="priority-tag priority-{{ ticket.priority|lower }}">
+
+                                {{ ticket.priority }}
+
+                            </span>
+
+                        </dd>
+
+                    </div>
+
+                    <div>
+
+                        <dt>Current Status</dt>
+
+                        <dd>
+
+                            <span class="status-tag status-{{ ticket.status|lower|replace(' ', '-') }}">
+
+                                {{ ticket.status }}
+
+                            </span>
+
+                        </dd>
+
+                    </div>
+
+                    <div>
+
+                        <dt>Created At (UTC)</dt>
+
+                        <dd>
+
+                            {{ ticket.created_at or "Not recorded" }}
+
+                        </dd>
+
+                    </div>
+
+                </dl>
+
+                <hr>
+
+                <h3>Issue Description</h3>
+
+                <div class="description-box">{{ ticket.description }}</div>
+
+            </div>
+
+        </section>
+
+
+        <section class="panel">
+
+            <div class="panel-heading">
+
+                <h2>Activity History</h2>
+
+                <span class="ticket-count">
+
+                    {{ events|length }} updates
+
+                </span>
+
+            </div>
+
+            <div class="panel-body">
+
+                {% for event in events %}
+
+                    <div class="history-item">
+
+                        <span class="status-tag status-{{ event.new_status|lower|replace(' ', '-') }}">
+
+                            {{ event.new_status }}
+
+                        </span>
+
+                        {% if event.old_status and event.old_status != event.new_status %}
+
+                            <p>
+
+                                <strong>
+
+                                    {{ event.old_status }} → {{ event.new_status }}
+
+                                </strong>
+
+                            </p>
+
+                        {% endif %}
+
+                        <p>{{ event.note }}</p>
+
+                        <small>
+
+                            {{ event.actor }}
+
+                            |
+
+                            {{ event.created_at }} UTC
+
+                        </small>
+
+                    </div>
+
+                {% else %}
+
+                    <p class="empty-state">
+
+                        No activity history recorded yet.
+
+                    </p>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+    </div>
+
+
+    <div>
+
+        {% set info = sla_by_ticket.get(ticket.id) %}
+
+        {% if info %}
+
+            <section class="panel">
+
+                <div class="panel-heading">
+
+                    <h2>SLA Information</h2>
+
+                </div>
+
+                <div class="panel-body">
+
+                    <dl class="detail-list">
+
+                        <div class="field-full">
+
+                            <dt>SLA Status</dt>
+
+                            <dd>
+
+                                <span class="sla-label sla-{{ info.color }}">
+
+                                    {{ info.label }}
+
+                                </span>
+
+                            </dd>
+
+                        </div>
+
+                        <div class="field-full">
+
+                            <dt>Resolution Deadline</dt>
+
+                            <dd>
+
+                                {{ info.deadline or "Not recorded" }}
+
+                            </dd>
+
+                        </div>
+
+                        <div class="field-full">
+
+                            <dt>
+
+                                {% if ticket.status == "Resolved" %}
+
+                                    Resolution Time
+
+                                {% else %}
+
+                                    Elapsed Time
+
+                                {% endif %}
+
+                            </dt>
+
+                            <dd>
+
+                                {{ info.duration or "Not recorded" }}
+
+                            </dd>
+
+                        </div>
+
+                    </dl>
+
+                </div>
+
+            </section>
+
+        {% endif %}
+
+
+        {% if is_admin %}
+
+            <section class="panel">
+
+                <div class="panel-heading">
+
+                    <h2>Update Ticket</h2>
+
+                </div>
+
+                <div class="panel-body">
+
+                    <form method="POST"
+                          action="{{ url_for('history.update_ticket', ticket_id=ticket.id) }}">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ session['csrf_token'] }}">
+
+                        <div class="field">
+
+                            <label for="status">
+
+                                Ticket Status
+
+                            </label>
+
+                            <select id="status"
+                                    name="status">
+
+                                {% for status in ["Open", "In Progress", "Resolved"] %}
+
+                                    <option value="{{ status }}"
+                                        {% if ticket.status == status %}
+                                            selected
+                                        {% endif %}>
+
+                                        {{ status }}
+
+                                    </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                        </div>
+
+                        <div class="field">
+
+                            <label for="note">
+
+                                Troubleshooting / Resolution Notes
+
+                            </label>
+
+                            <textarea id="note"
+                                      name="note"
+                                      rows="5"
+                                      maxlength="1000"
+                                      placeholder="Describe actions taken."></textarea>
+
+                            <small>
+
+                                A resolution note is required when saving a resolved ticket.
+
+                            </small>
+
+                        </div>
+
+                        <button type="submit">
+
+                            Save Update
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </section>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+{% endblock %}

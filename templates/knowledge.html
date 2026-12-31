@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+
+
+{% block title %}
+
+    Knowledge Base | IT Helpdesk
+
+{% endblock %}
+
+
+{% block content %}
+
+<div class="page-heading">
+
+    <h1>Knowledge Base</h1>
+
+    <p>
+
+        Find troubleshooting guides for common IT issues.
+
+    </p>
+
+</div>
+
+
+<section class="panel">
+
+    <div class="panel-heading">
+
+        <h2>Find a Solution</h2>
+
+    </div>
+
+    <div class="panel-body">
+
+        <form method="GET"
+              action="{{ url_for('knowledge.knowledge_page') }}"
+              class="filter-form"
+              style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));">
+
+            <div class="field">
+
+                <label for="search">
+
+                    Search Articles
+
+                </label>
+
+                <input id="search"
+                       type="text"
+                       name="search"
+                       value="{{ search }}"
+                       placeholder="Search Wi-Fi, VPN, Outlook...">
+
+            </div>
+
+            <div class="field">
+
+                <label for="category">
+
+                    Category
+
+                </label>
+
+                <select id="category"
+                        name="category">
+
+                    <option value="">
+
+                        All Categories
+
+                    </option>
+
+                    {% for item in categories %}
+
+                        <option value="{{ item }}"
+                            {% if category == item %}
+                                selected
+                            {% endif %}>
+
+                            {{ item }}
+
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <button type="submit">
+
+                Search Articles
+
+            </button>
+
+            <a href="{{ url_for('knowledge.knowledge_page') }}"
+               class="reset-btn">
+
+                Reset Filters
+
+            </a>
+
+        </form>
+
+    </div>
+
+</section>
+
+
+<section class="panel">
+
+    <div class="panel-heading">
+
+        <h2>Troubleshooting Articles</h2>
+
+        <span class="ticket-count">
+
+            {{ articles|length }} articles
+
+        </span>
+
+    </div>
+
+    <div class="panel-body">
+
+        {% if articles %}
+
+            <div class="knowledge-grid">
+
+                {% for article in articles %}
+
+                    <details class="knowledge-article">
+
+                        <summary>
+
+                            <strong>
+
+                                {{ article.title }}
+
+                            </strong>
+
+                            <span class="sla-label sla-neutral">
+
+                                {{ article.category }}
+
+                            </span>
+
+                        </summary>
+
+                        <p>
+
+                            {{ article.description }}
+
+                        </p>
+
+                        <h3>Troubleshooting Steps</h3>
+
+                        <ol>
+
+                            {% for step in article.steps %}
+
+                                <li>
+
+                                    {{ step }}
+
+                                </li>
+
+                            {% endfor %}
+
+                        </ol>
+
+                    </details>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+
+                <h3>No matching articles found</h3>
+
+                <p>
+
+                    Try a different keyword or select another category.
+
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+
+<section class="panel">
+
+    <div class="panel-heading">
+
+        <h2>Still Need Assistance?</h2>
+
+    </div>
+
+    <div class="panel-body">
+
+        <p>
+
+            If these troubleshooting steps do not resolve your issue,
+            submit a support ticket for further assistance.
+
+        </p>
+
+        <a href="{{ url_for('home') }}#create-ticket"
+           class="reset-btn">
+
+            Go to Support Dashboard
+
+        </a>
+
+    </div>
+
+</section>
+
+
+{% endblock %}

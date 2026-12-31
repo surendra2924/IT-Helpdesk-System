@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% block title %}IT Helpdesk{% endblock %}
+    </title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+<div class="{{ 'app-shell' if g.user else 'auth-shell' }}">
+
+    {% if g.user %}
+
+        <aside class="sidebar">
+
+            <a class="brand" href="{{ url_for('home') }}">
+
+                <span class="brand-mark" aria-hidden="true">
+                    IT
+                </span>
+
+                <span class="brand-name">
+                    Helpdesk
+                </span>
+
+            </a>
+
+            <nav class="side-nav" aria-label="Main navigation">
+
+                <a href="{{ url_for('home') }}"
+                   class="nav-item {% if request.endpoint == 'home' or request.endpoint == 'history.ticket_details' %}active{% endif %}"
+                   {% if request.endpoint == 'home' %}aria-current="page"{% endif %}>
+
+                    Dashboard
+
+                </a>
+
+                <a href="{{ url_for('knowledge.knowledge_page') }}"
+                   class="nav-item {% if request.endpoint == 'knowledge.knowledge_page' %}active{% endif %}"
+                   {% if request.endpoint == 'knowledge.knowledge_page' %}aria-current="page"{% endif %}>
+
+                    Knowledge Base
+
+                </a>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+
+                <div class="user-card">
+
+                    <div class="avatar" aria-hidden="true">
+
+                        {{ g.user.username[0]|upper }}
+
+                    </div>
+
+                    <div class="user-info">
+
+                        <strong>
+                            {{ g.user.username }}
+                        </strong>
+
+                        <small>
+
+                            {% if g.user.role == "admin" %}
+
+                                Administrator
+
+                            {% else %}
+
+                                Employee
+
+                            {% endif %}
+
+                        </small>
+
+                    </div>
+
+                </div>
+
+                <form method="POST"
+                      action="{{ url_for('logout') }}"
+                      class="logout-form">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ session['csrf_token'] }}">
+
+                    <button type="submit"
+                            class="logout-button">
+
+                        Sign Out
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </aside>
+
+    {% endif %}
+
+    <main class="{{ 'workspace' if g.user else 'auth-workspace' }}">
+
+        {% block content %}{% endblock %}
+
+    </main>
+
+</div>
+
+</body>
+
+</html>
